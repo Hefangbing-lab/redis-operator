@@ -48,8 +48,8 @@ const (
 //
 // The cluster always consists of one master and (replicas-1) replicas:
 //
-//    pod-0     -> master
-//    pod-1..N  -> replicas of pod-0
+//	pod-0     -> master
+//	pod-1..N  -> replicas of pod-0
 type RedisClusterSpec struct {
 	// Replicas is the total number of Redis instances in the cluster: one master
 	// (pod-0) plus replicas-1 replicas (pod-1 .. pod-N).

@@ -182,6 +182,9 @@ docs/runbook.md           运行手册 + 排错速查表
 make test    # 单元测试：INFO 解析、期望状态构建、RESP 客户端
 ```
 
+GitHub Actions（`.github/workflows/ci.yml`）会在每次 push 和 PR 上跑
+`gofmt` → `go vet` → `go build` → `go test`，仓库首页的 CI 徽章是实时的。
+
 手工验证步骤（删从 Pod、篡改 replicas、篡改 Service selector）见
 [docs/acceptance.md](docs/acceptance.md)，实测结果与原始输出见
 [docs/acceptance-report.md](docs/acceptance-report.md)。
