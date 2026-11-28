@@ -61,8 +61,16 @@ manifests / install / uninstall / deploy / undeploy / run / docker-build`，
 
 > 不想用脚本的话，等价的原生命令就是：
 > `go build -o bin\manager.exe .\cmd\main.go`、`go test ./...`、
-> `kubectl apply -f config/crd/bases/`、`kubectl apply -f config/rbac/`、
-> `kubectl apply -f config/manager/manager.yaml`。
+> `kubectl apply -f config/crd/bases/`、
+> `kubectl apply -f config/manager/manager.yaml`、`kubectl apply -k config/rbac/`。
+>
+> ⚠️ **apply 顺序和 `-k` 都不能省**：
+> `config/manager/manager.yaml` 里带着 `redis-operator-system` 命名空间，
+> 必须**先于** `config/rbac/` 应用 —— 否则 ServiceAccount 建不出来
+> （`namespaces "redis-operator-system" not found`），operator Pod 会卡在
+> `serviceaccount "redis-operator-controller-manager" not found`。
+> RBAC 目录要用 `-k`（kustomize），`kubectl apply -f config/rbac/` 会把目录里的
+> `kustomization.yaml` 当成资源，报 `no matches for kind "Kustomization"`。
 
 Windows 上的三个前置条件：
 
