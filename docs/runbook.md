@@ -1,6 +1,8 @@
 # 运行手册（Windows / PowerShell 5.1）
 
-> 项目路径假设为 `D:\redis-operator\redis-operator`
+> 下文的 `<repo>` 代表**项目根目录**（包含 `dev.ps1` 的那一层），所有命令都在那里执行。
+> 仓库地址：https://github.com/Hefangbing-lab/redis-operator
+>
 > 集群：本地 Kubernetes（实测为 **Docker Desktop 内置集群**，底层是 kind，控制面节点 `desktop-control-plane`；
 > kind / k3d 也适用）。命名空间 `default`。
 >
@@ -12,7 +14,7 @@
 ## A. 一次性准备（换机器 / 重新解压后做一次）
 
 ```powershell
-cd D:\redis-operator\redis-operator
+cd <repo>
 
 go mod tidy           # 生成 go.sum（压缩包里没有这个文件）
 .\dev.ps1 build       # 编译 bin\manager.exe
@@ -28,7 +30,7 @@ kubectl apply -f config\rbac\role.yaml     # RBAC（含 pods/exec，部署进集
 **窗口 1 —— 起 operator**
 
 ```powershell
-cd D:\redis-operator\redis-operator
+cd <repo>
 .\dev.ps1 run
 ```
 
@@ -37,7 +39,7 @@ cd D:\redis-operator\redis-operator
 **窗口 2 —— 建集群**
 
 ```powershell
-cd D:\redis-operator\redis-operator
+cd <repo>
 
 # 1) 应用示例 CR（1 主 2 从）
 .\dev.ps1 sample
@@ -51,6 +53,9 @@ cd D:\redis-operator\redis-operator
 #    docker tag  docker.m.daocloud.io/library/redis:7-alpine redis:7-alpine
 #    kind load docker-image redis:7-alpine --name <集群名>     # kind
 #    k3d image import redis:7-alpine -c <集群名>                # k3d
+#    不想装 kind/k3d CLI 时（Docker Desktop 内置集群本身就是 kind）：
+#    docker save redis:7-alpine -o redis.tar
+#    docker exec -i desktop-control-plane ctr -n k8s.io images import - < redis.tar
 
 # 3) 等 1~2 分钟，看状态
 kubectl get rediscluster mycache -w
@@ -131,7 +136,7 @@ kubectl exec mycache-1 -- redis-cli -p 6379 replicaof mycache-0.mycache-headless
 所以镜像必须落到节点能访问的仓库。下面是实测通过的完整流程。
 
 ```powershell
-cd D:\redis-operator\redis-operator
+cd <repo>
 
 # 1) 构建镜像（基础镜像与 GOPROXY 走镜像站；Dockerfile 默认值仍是官方地址）
 docker build `
@@ -198,7 +203,7 @@ kubectl delete -f config\rbac\role_binding.yaml                    # 删 RBAC �
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `the path ... does not exist` | 在别的目录下用了相对路径 | `cd D:\redis-operator\redis-operator` 或用 `.\dev.ps1 sample` |
+| `the path ... does not exist` | 在别的目录下用了相对路径 | `cd <repo>` 或用 `.\dev.ps1 sample` |
 | `invalid character 's'` | patch 的 JSON 引号被 PowerShell 吃掉 | 双引号写成 `\"`，或用 `--patch-file` / `.\dev.ps1 set-image` |
 | Pod `ImagePullBackOff` | 拉不到 docker.io | `.\dev.ps1 set-image -Image docker.m.daocloud.io/library/redis:7-alpine` |
 | Pod `0/1` 一直不 Ready | 从节点在等主节点（最多 60s） | 等一会儿；超过 2 分钟看 `kubectl logs mycache-1` |

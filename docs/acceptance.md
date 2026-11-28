@@ -13,7 +13,7 @@
 ## 0. 前置
 
 ```powershell
-cd D:\redis-operator\redis-operator
+cd <repo>            # 换成你自己的路径，含 dev.ps1 的那一层
 .\dev.ps1 build      # 编译
 .\dev.ps1 run        # 启动 controller（另开窗口保持运行）
 ```

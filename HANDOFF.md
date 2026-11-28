@@ -6,7 +6,7 @@
 
 ## 1. 项目是什么
 
-- **路径**：`D:\redis-operator\redis-operator`
+- **路径**：本仓库根目录（含 `dev.ps1` 的那一层）。仓库地址：https://github.com/Hefangbing-lab/redis-operator
 - **内容**：简化版 Redis Operator（Kubebuilder v3+ / controller-runtime v0.18 / Go 1.22+）
 - **CRD**：`cache.example.com/v1alpha1` 的 `RedisCluster`，namespaced
 - **语义**：`spec.replicas` = 总实例数 = 1 主（pod-0）+ N-1 从（pod-1..N）

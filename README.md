@@ -75,7 +75,7 @@ Windows 上的三个前置条件：
 > 🪟 **Windows 上 controller-gen 必须用 import path，不能用 `./...`**
 > 这是 controller-tools 的上游 bug（[kubernetes-sigs/controller-tools#1484](https://github.com/kubernetes-sigs/controller-tools/issues/1484)、[#823](https://github.com/kubernetes-sigs/controller-tools/issues/823)）：
 > 它先用 `filepath.Abs()` 把路径转绝对路径、**之后**才检查结尾是不是 `...`，而 Windows 的 `GetFullPathNameW` 会把结尾的点吃掉，
-> 于是根目录被当成单个目录，生成器只看到根包 —— 报错就是 `-: no Go files in D:\redis-operator\redis-operator`。
+> 于是根目录被当成单个目录，生成器只看到根包 —— 报错就是 `-: no Go files in <项目根目录>`。
 > 解法是传 import path：`paths=github.com/example/redis-operator/...`。
 > `dev.ps1` 和 `Makefile` 都**自动从 go.mod 读模块路径**再拼 `...`，所以你不用管，抄改模块名也不会坏。
 

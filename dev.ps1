@@ -261,7 +261,7 @@ switch ($Task) {
         # drops the trailing dots. The root is then treated as a single
         # directory and the generator only sees the root package:
         #
-        #   -: no Go files in D:\redis-operator\redis-operator
+        #   -: no Go files in <project root>
         #
         # That is the upstream bug kubernetes-sigs/controller-tools#1484 (and
         # #823). An import path pattern loads every package on every platform.
