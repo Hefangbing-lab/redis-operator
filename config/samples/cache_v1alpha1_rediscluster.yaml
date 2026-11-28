@@ -1,0 +1,14 @@
+apiVersion: cache.example.com/v1alpha1
+kind: RedisCluster
+metadata:
+  name: mycache
+  labels:
+    app.kubernetes.io/name: redis
+    app.kubernetes.io/instance: mycache
+spec:
+  # One master (pod-0) plus two replicas (pod-1, pod-2).
+  replicas: 3
+  image: redis:7-alpine
+  # Uncomment to use a PersistentVolumeClaim instead of an emptyDir.
+  # storage:
+  #   size: 1Gi

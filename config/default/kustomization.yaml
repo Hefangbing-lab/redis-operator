@@ -1,0 +1,8 @@
+# The CRD is applied by a separate kustomize build (config/crd), because a
+# name prefix on a CustomResourceDefinition would break its name
+# <plural>.<group> and therefore the API itself.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../manager
+- ../rbac

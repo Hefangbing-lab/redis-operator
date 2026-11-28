@@ -1,0 +1,21 @@
+# Keep the line endings of the source tree predictable.
+#
+# The entrypoint script of the Redis container lives in a Go raw string. If the
+# file were checked out with CRLF line endings (the default of Git on Windows),
+# /bin/sh would receive a script whose first line reads "set -e\r" and the
+# container would die immediately. The operator normalises the line endings at
+# runtime as well, this file makes sure the repository itself stays LF.
+
+* text=auto eol=lf
+
+*.go        text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.md        text eol=lf
+*.ps1       text eol=crlf
+Makefile    text eol=lf
+Dockerfile  text eol=lf
+
+*.png binary
+*.jpg binary
+*.zip binary

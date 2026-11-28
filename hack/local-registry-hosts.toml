@@ -1,0 +1,37 @@
+# containerd configuration for the local development registry.
+#
+# Why this file exists:
+#
+# The node of a kind / Docker Desktop cluster can only pull through the
+# registry mirror that Docker Desktop runs inside the node
+# (http://registry-mirror:1273). docker.io and gcr.io are not reachable from
+# here, so an image that is not in that mirror has to come from a local
+# registry. The registry has to be declared to containerd explicitly, because
+# it speaks plain HTTP.
+#
+# How to use it:
+#
+#   # 1. a registry container on the "kind" network, next to the node
+#   docker run -d --name kind-registry --restart=always \
+#     --network kind -p 5000:5000 docker.m.daocloud.io/library/registry:2
+#
+#   # 2. push the operator image into it
+#   docker push localhost:5000/redis-operator:v1
+#
+#   # 3. declare the registry to the node's containerd
+#   docker exec desktop-control-plane mkdir -p '/etc/containerd/certs.d/kind-registry:5000'
+#   docker cp hack/local-registry-hosts.toml \
+#     'desktop-control-plane:/etc/containerd/certs.d/kind-registry:5000/hosts.toml'
+#   docker exec desktop-control-plane systemctl restart containerd
+#
+# The node resolves "kind-registry" through the docker DNS of the "kind"
+# network, so it reaches the registry directly, without going through the
+# published port on the host.
+#
+# Note: containerd scans this directory when it starts. A SIGHUP does not
+# reload it, the service has to be restarted.
+
+server = "http://kind-registry:5000"
+
+[host."http://kind-registry:5000"]
+  capabilities = ["pull", "resolve", "push"]

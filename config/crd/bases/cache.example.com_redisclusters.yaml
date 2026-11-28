@@ -1,0 +1,236 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.4
+  name: redisclusters.cache.example.com
+spec:
+  group: cache.example.com
+  names:
+    kind: RedisCluster
+    listKind: RedisClusterList
+    plural: redisclusters
+    shortNames:
+    - rdb
+    singular: rediscluster
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - description: >-
+        Total number of Redis instances
+      jsonPath: .spec.replicas
+      name: Replicas
+      type: integer
+    - description: >-
+        Replicas connected to the master
+      jsonPath: .status.connectedReplicas
+      name: Connected
+      type: integer
+    - description: >-
+        Cluster phase
+      jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: >-
+          RedisCluster is a simplified Redis cluster with one master plus a number
+          of replicas.
+        properties:
+          apiVersion:
+            description: >-
+              APIVersion defines the versioned schema of this representation of
+              an object.
+            type: string
+          kind:
+            description: >-
+              Kind is a string value representing the REST resource this object
+              represents.
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: >-
+              RedisClusterSpec defines the desired state of a Redis cluster.
+
+              The cluster always consists of one master and (replicas-1) replicas.
+
+              pod-0 is always the master, pod-1 up to pod-N are its replicas.
+            properties:
+              image:
+                default: redis:7-alpine
+                description: >-
+                  Image is the Redis container image used by every Pod of the
+                  cluster.
+                type: string
+              imagePullPolicy:
+                default: IfNotPresent
+                description: >-
+                  ImagePullPolicy is the image pull policy for the Redis
+                  container.
+                enum:
+                - Always
+                - IfNotPresent
+                - Never
+                type: string
+              replicas:
+                description: >-
+                  Replicas is the total number of Redis instances in the cluster.
+                  One master (pod-0) plus replicas-1 replicas (pod-1 up to pod-N).
+                format: int32
+                maximum: 15
+                minimum: 1
+                type: integer
+              resources:
+                description: >-
+                  Resources are the compute resources of the Redis container.
+                properties:
+                  claims:
+                    items:
+                      properties:
+                        name:
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - name
+                    x-kubernetes-list-type: map
+                  limits:
+                    additionalProperties:
+                      anyOf:
+                      - type: integer
+                      - type: string
+                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                      x-kubernetes-int-or-string: true
+                    type: object
+                  requests:
+                    additionalProperties:
+                      anyOf:
+                      - type: integer
+                      - type: string
+                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                      x-kubernetes-int-or-string: true
+                    type: object
+                type: object
+              storage:
+                description: >-
+                  Storage configures a PersistentVolumeClaim for the Redis data
+                  directory.
+
+                  When it is nil the operator uses an emptyDir, which means the
+                  data is lost whenever a Pod is recreated. Enabling storage on
+                  an existing cluster requires deleting the StatefulSet, because
+                  volumeClaimTemplates are immutable.
+                properties:
+                  size:
+                    default: 1Gi
+                    description: >-
+                      Size is the requested size of the PersistentVolumeClaim.
+                    type: string
+                required:
+                - size
+                type: object
+            required:
+            - replicas
+            type: object
+          status:
+            description: >-
+              RedisClusterStatus defines the observed state of a Redis cluster.
+            properties:
+              conditions:
+                description: >-
+                  Conditions holds the observations of the cluster state.
+                items:
+                  description: >-
+                    Condition contains details for one aspect of the current
+                    state of this API Resource.
+                  properties:
+                    lastTransitionTime:
+                      format: date-time
+                      type: string
+                    message:
+                      maxLength: 32768
+                      type: string
+                    observedGeneration:
+                      format: int64
+                      minimum: 0
+                      type: integer
+                    reason:
+                      maxLength: 1024
+                      minLength: 1
+                      pattern: ^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$
+                      type: string
+                    status:
+                      enum:
+                      - "True"
+                      - "False"
+                      - Unknown
+                      type: string
+                    type:
+                      maxLength: 316
+                      type: string
+                  required:
+                  - lastTransitionTime
+                  - message
+                  - reason
+                  - status
+                  - type
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - type
+                x-kubernetes-list-type: map
+              connectedReplicas:
+                description: >-
+                  ConnectedReplicas is the number of replicas that reported
+                  themselves as connected to the master. It is read from the
+                  replication section of INFO on the master, never from the
+                  StatefulSet status.
+                format: int32
+                type: integer
+              lastProbeTime:
+                description: >-
+                  LastProbeTime is the time of the last successful or failed
+                  probe of the master.
+                format: date-time
+                type: string
+              masterPod:
+                description: >-
+                  MasterPod is the name of the Pod that always runs as the
+                  master.
+                type: string
+              observedGeneration:
+                description: >-
+                  ObservedGeneration is the generation of the spec this status
+                  was computed from.
+                format: int64
+                type: integer
+              phase:
+                description: >-
+                  Phase is a one word summary of the cluster state.
+                type: string
+              stsReadyReplicas:
+                description: >-
+                  StsReadyReplicas is the number of ready Pods as reported by
+                  the StatefulSet controller. It is purely informational, it says
+                  nothing about whether the replicas actually joined the master.
+                format: int32
+                type: integer
+            type: object
+        type: object
+        x-kubernetes-validations:
+        - message: >-
+            metadata.name must be at most 54 characters, the derived -headless
+            Service needs 9 more
+          rule: size(self.metadata.name) <= 54
+    served: true
+    storage: true
+    subresources:
+      status: {}
